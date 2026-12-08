@@ -28,9 +28,11 @@ def test_cli_watch_from_file(capsys: pytest.CaptureFixture[str]) -> None:
 
 
 def test_cli_screen_exit_codes(capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["screen", "MEXC Global", "--on", "2026-12-10"]) == 1
-    assert main(["screen", "MEXC Global", "--on", "2026-12-09"]) == 0
-    assert main(["screen", "Acme Credit Union", "--on", "2026-12-10"]) == 0
+    assert main(["screen", "MEXC Global", "--on", "2027-01-09"]) == 1
+    assert main(["screen", "MEXC Global", "--on", "2027-01-08"]) == 0
+    # The originally published effective date no longer blocks.
+    assert main(["screen", "MEXC Global", "--on", "2026-12-10"]) == 0
+    assert main(["screen", "Acme Credit Union", "--on", "2027-01-09"]) == 0
     capsys.readouterr()
 
 
@@ -48,8 +50,8 @@ def test_cli_screen_csv(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> N
     f.write_text(
         "id,name,country,domain,date\n"
         "t1,Acme Payroll,US,,2026-12-11\n"
-        "t2,MX Global Ltd,SC,,2026-12-11\n"
-        "t3,MX Global Ltd,SC,,2026-12-01\n"
+        "t2,MX Global Ltd,SC,,2027-01-11\n"
+        "t3,MX Global Ltd,SC,,2026-12-11\n"
         "t4,,,pm2wm.me,2026-12-11\n",
         encoding="utf-8",
     )

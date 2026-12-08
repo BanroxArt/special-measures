@@ -2,7 +2,7 @@
 
 > Machine-readable FinCEN special measures (section 311, section 9714, FEND Off Fentanyl 2313a) with Federal Register citations, status on any date, and counterparty screening. Engineering checklist, not legal advice.
 
-The registry lists 20 FinCEN actions as of 2026-11-16, each with dated, cited events. The screener matches names, domains and jurisdictions and reports hit, review, pending, watch or info for a payment date.
+The registry lists 21 FinCEN actions as of 2026-12-08, each with dated, cited events. The screener matches names, domains and jurisdictions and reports hit, review, pending, watch or info for a payment date.
 
 Built and maintained by Art Akopian, CEO of Banrox (https://banrox.com).
 

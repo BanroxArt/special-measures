@@ -37,12 +37,18 @@ def test_codified_sections_are_the_current_ecfr_subpart_f_list() -> None:
 @pytest.mark.parametrize(
     ("measure", "on", "expected"),
     [
-        # Issued 2026-11-06, published 2026-11-10, effective 2026-12-10.
+        # Issued 2026-11-06, published 2026-11-10, effective 2026-12-10 as
+        # published, extended to 2027-01-09 by 91 FR 80109.
         ("mexc-global", D(2026, 11, 5), Status.NONE),
         ("mexc-global", D(2026, 11, 6), Status.PENDING),
         ("mexc-global", D(2026, 11, 10), Status.PENDING),
         ("mexc-global", D(2026, 12, 9), Status.PENDING),
-        ("mexc-global", D(2026, 12, 10), Status.IN_FORCE),
+        ("mexc-global", D(2026, 12, 10), Status.PENDING),
+        ("mexc-global", D(2027, 1, 8), Status.PENDING),
+        ("mexc-global", D(2027, 1, 9), Status.IN_FORCE),
+        # Proposed 2026-12-04 (issued 2026-12-02); a proposal starts on its FR date.
+        ("united-bank-limited-uae", D(2026, 12, 3), Status.NONE),
+        ("united-bank-limited-uae", D(2026, 12, 4), Status.PROPOSED),
         # Effective date was moved twice; the last one counts.
         ("cibanco", D(2025, 7, 20), Status.PENDING),
         ("cibanco", D(2025, 9, 4), Status.PENDING),
@@ -98,7 +104,31 @@ def test_mexc_dates_match_the_order() -> None:
     final = next(e for e in m.events if e.type == "final")
     assert (final.issued, final.date) == (D(2026, 11, 6), D(2026, 11, 10))
     assert final.cite == "91 FR 72420"
-    assert m.effective_date() == D(2026, 12, 10)
+    assert m.effective_date() == D(2027, 1, 9)
+
+
+def test_mexc_extension_is_recorded_and_the_old_date_is_gone() -> None:
+    m = REG.get("mexc-global")
+    ext = [e for e in m.events if e.type == "effective_extended"]
+    assert [(e.date, e.cite) for e in ext] == [(D(2026, 12, 8), "91 FR 80109")]
+    assert "2027-01-09" in ext[0].note
+    effective = [e.date for e in m.events if e.type == "effective"]
+    assert effective == [D(2027, 1, 9)]
+    assert "2026-24887" in REG.known_documents()
+
+
+def test_ubl_uae_proposal_dates_and_scope() -> None:
+    m = REG.get("united-bank-limited-uae")
+    (ev,) = m.events
+    assert (ev.type, ev.issued, ev.date, ev.cite) == (
+        "proposed",
+        D(2026, 12, 2),
+        D(2026, 12, 4),
+        "91 FR 79594",
+    )
+    assert m.authority == "311" and m.measure == "correspondent_prohibition"
+    assert m.match.names == () and m.match.domains == ()
+    assert "expressly excluded" in m.scope
 
 
 def test_issued_after_published_is_rejected() -> None:

@@ -12,24 +12,24 @@ Built and maintained by Art Akopian, CEO of [Banrox](https://banrox.com). Banrox
 
 ## Why now
 
-FinCEN issued an order under section 9714 on November 6, 2026 finding MEXC Global, a Seychelles-incorporated CVC exchanger, to be of primary money laundering concern in connection with Russian illicit finance. The order was published in the Federal Register on November 10, 2026 ([91 FR 72420](https://www.federalregister.gov/d/2026-22962)) and its DATES line reads "This action is effective December 10, 2026." From that date a covered financial institution may not send funds to or receive funds from MEXC Global. The order names current and former affiliates in footnote 1: MEXC Global Ltd and MX Global Ltd (Seychelles), MEXC Estonia OÜ, GIDA Technology AG (Switzerland), MXC Global Ltd (United Kingdom), and the formerly Singapore-incorporated MEXC Global Foundation Ltd and MEXC Singapore Pte Ltd. It covers successor entities and excludes MEXC offices located in the United States. The order assesses that since May 2021 MEXC Global "has facilitated at least USD 16.7 billion in likely illicit activity" ([91 FR 72424](https://www.federalregister.gov/d/2026-22962)), including exposure to Garantex, Grinex and the A7 Network. Treasury's [press release](https://home.treasury.gov/news/press-releases/sb0685) of November 6 uses "at least $16 billion"; the registry cites the order's figure.
+FinCEN issued an order under section 9714 on November 6, 2026 finding MEXC Global, a Seychelles-incorporated CVC exchanger, to be of primary money laundering concern in connection with Russian illicit finance. The order was published in the Federal Register on November 10, 2026 ([91 FR 72420](https://www.federalregister.gov/d/2026-22962)) and its DATES line read "This action is effective December 10, 2026." On December 4, six days before that date, FinCEN signed an amended order moving the effective date to January 9, 2027 ([91 FR 80109](https://www.federalregister.gov/d/2026-24887), published December 8); every other provision is unchanged. From January 9, 2027 a covered financial institution may not send funds to or receive funds from MEXC Global. The order names current and former affiliates in footnote 1: MEXC Global Ltd and MX Global Ltd (Seychelles), MEXC Estonia OÜ, GIDA Technology AG (Switzerland), MXC Global Ltd (United Kingdom), and the formerly Singapore-incorporated MEXC Global Foundation Ltd and MEXC Singapore Pte Ltd. It covers successor entities and excludes MEXC offices located in the United States. The order assesses that since May 2021 MEXC Global "has facilitated at least USD 16.7 billion in likely illicit activity" ([91 FR 72424](https://www.federalregister.gov/d/2026-22962)), including exposure to Garantex, Grinex and the A7 Network. Treasury's [press release](https://home.treasury.gov/news/press-releases/sb0685) of November 6 uses "at least $16 billion"; the registry cites the order's figure.
 
 That one order shows every problem with keeping these lists by hand:
 
-- The order has three dates: issued (November 6), published (November 10) and effective (December 10). Only the last one changes what a bank may do. A payment on December 9 and one on December 10 get different answers.
+- The order had three dates: issued (November 6), published (November 10) and effective (December 10). Only the last one changes what a bank may do, and it moved: the amended order of December 4 pushed it to January 9, 2027. A screening list that hard-coded December 10 would start blocking MEXC transfers a month early. A payment on January 8 and one on January 9 get different answers.
 - The names in a payment message are not the name in the order. `MX GLOBAL LTD`, `GIDA TECHNOLOGY AG` and `mexc.com` are all MEXC Global under the order's definition.
 - The scope has an exclusion (U.S. offices) that a name match alone cannot see.
 - It is a section 9714 order, so it will never appear in 31 CFR. A team that tracks only the eCFR misses it, along with Bitzlato, PM2BTC and the three Mexican institutions ordered under the FEND Off Fentanyl Act in 2025.
 
 ## What is in the registry
 
-20 actions, as of 2026-11-16, built from the eCFR (issue date 2026-11-12) and every FinCEN Federal Register document matching "special measure" published since January 2022:
+21 actions, as of 2026-12-08, built from the eCFR (issue date 2026-11-12) and every FinCEN Federal Register document matching "special measure" published since January 2022:
 
-| Status on 2026-11-16 | Measures |
+| Status on 2026-12-08 | Measures |
 | --- | --- |
 | In force | Burma, Commercial Bank of Syria, FBME Bank, North Korea, Bank of Dandong, Iran, Al-Huda Bank, Huione Group (all section 311, codified); Bitzlato, PM2BTC (section 9714 orders); CIBanco, Intercam, Vector Casa de Bolsa (section 2313a orders) |
-| Pending | MEXC Global, effective 2026-12-10 |
-| Proposed | A7 Network sub-agents, ten Mexican gambling establishments, MBaer Merchant Bank, Banque Misr UAE, and the Huione Group definition change adding H-Pay Service PLC |
+| Pending | MEXC Global, effective 2027-01-09 (extended from 2026-12-10) |
+| Proposed | A7 Network sub-agents, ten Mexican gambling establishments, MBaer Merchant Bank, Banque Misr UAE, United Bank Limited UAE (comments due 2027-01-04), and the Huione Group definition change adding H-Pay Service PLC |
 | Withdrawn | CVC mixing as a class of transactions; ABLV Bank |
 
 Each entry records the target, the authority (311, 9714 or 2313a), the measure type, the scope in plain words, the aliases and domains taken from the definition in the source document, and a dated event list: proposed, final, effective, effective date extended, amended, withdrawn.
@@ -53,14 +53,14 @@ import datetime as dt
 from specialmeasures import Counterparty, load, screen
 
 reg = load()
-for hit in screen(reg, Counterparty("MX GLOBAL LTD", country="SC"), dt.date(2026, 12, 10)):
+for hit in screen(reg, Counterparty("MX GLOBAL LTD", country="SC"), dt.date(2027, 1, 9)):
     print(hit.disposition, hit.measure_id, hit.cite, hit.matched, hit.method)
 # hit mexc-global 91 FR 72420 MX Global Ltd exact
 
 reg.get("cibanco").status_on(
     dt.date(2025, 9, 15)
 )  # Status.PENDING: effective date moved to 2025-10-20
-reg.get("mexc-global").status_on(dt.date(2026, 12, 9))  # Status.PENDING
+reg.get("mexc-global").status_on(dt.date(2026, 12, 10))  # Status.PENDING: moved to 2027-01-09
 ```
 
 Dispositions:
@@ -76,7 +76,7 @@ Dispositions:
 ## Command line
 
 ```sh
-specialmeasures list --on 2026-12-10
+specialmeasures list --on 2027-01-09
 specialmeasures status mexc-global
 specialmeasures screen "Huione Pay PLC" --on 2026-11-16      # exit 1 on a hit
 specialmeasures screen --domain https://btc2cashin.me/
@@ -94,7 +94,7 @@ Names are folded (accents stripped, `ł`, `ø` and dotless `ı` mapped, case-fol
 2. Every alias token appears in the name, in order (`ORDERING INST: INTERCAM BANCO S.A. MEXICO CITY`).
 3. Host equals or is a subdomain of a listed domain (`api.mexc.com`, not `mexc.com.example`).
 4. Institution country is a listed jurisdiction (Iran, North Korea, Burma).
-5. Padded character-trigram Jaccard similarity of at least 0.62, for names of six characters or more. A name that is an alias minus a word is never a fuzzy match, because the missing word is usually what scopes the measure: `Banque Misr` is not `Banque Misr UAE`.
+5. Padded character-trigram Jaccard similarity of at least 0.62, for names of six characters or more. A name that is an alias minus a word is never a fuzzy match, because the missing word is usually what scopes the measure: `Banque Misr` is not `Banque Misr UAE`, and `United Bank Limited` in Karachi is not `United Bank Limited UAE`. The bare names only reach the proposal when the institution country is `AE`.
 
 The tests include ordinary names that must not hit, such as `Mexico City Credit Union`, `Vector Capital LLC`, `Commercial Bank of Dubai` and `Midas Touch Auto Repair`.
 

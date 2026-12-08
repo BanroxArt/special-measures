@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 (2026-12-08)
+
+- MEXC Global: FinCEN's amended order of 2026-12-04 (91 FR 80109, published 2026-12-08) moves the effective date from 2026-12-10 to 2027-01-09. The registry records the extension and the new effective date and drops the old one, so `status_on` and `screen` report `pending`, not `in_force`, from 2026-12-10 through 2027-01-08. Anyone on 0.1.0 would have started getting `hit` for MEXC on 2026-12-10.
+- New entry: United Bank Limited UAE, section 311 proposal (91 FR 79594, issued 2026-12-02, published 2026-12-04, comments due 2027-01-04). The bare name only reaches the proposal when the institution country is `AE`; the Pakistan parent and non-UAE branches are excluded by the proposal itself.
+- Registry `as_of` 2026-12-08; 21 actions. Tests, examples and the benchmark date moved past the new MEXC effective date.
+
 ## 0.1.0 (2026-11-16)
 
 - Registry of 20 FinCEN special-measure actions with dated, cited events, current to the eCFR issue of 2026-11-12 and the Federal Register through 2026-11-16, including the MEXC Global order effective 2026-12-10.

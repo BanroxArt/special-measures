@@ -6,7 +6,7 @@ from specialmeasures import Counterparty, Disposition, Method, load, screen
 
 D = dt.date
 REG = load()
-AFTER = D(2026, 12, 15)
+AFTER = D(2027, 1, 15)
 
 
 def top(name: str = "", country: str = "", domain: str = "", on: dt.date = AFTER):  # type: ignore[no-untyped-def]
@@ -40,9 +40,12 @@ def test_strong_name_hits(name: str, measure: str) -> None:
     assert h.method in (Method.EXACT, Method.TOKENS)
 
 
-def test_mexc_is_pending_before_december_10() -> None:
-    h = top("MEXC Global", on=D(2026, 11, 16))
-    assert h is not None and h.disposition is Disposition.PENDING
+def test_mexc_is_pending_before_january_9() -> None:
+    for on in (D(2026, 11, 16), D(2026, 12, 10), D(2027, 1, 8)):
+        h = top("MEXC Global", on=on)
+        assert h is not None and h.disposition is Disposition.PENDING, on
+    h = top("MEXC Global", on=D(2027, 1, 9))
+    assert h is not None and h.disposition is Disposition.HIT
 
 
 def test_mexc_us_office_is_review_not_hit() -> None:
@@ -133,6 +136,23 @@ def test_banque_misr_needs_uae() -> None:
     )
     h = top("Banque Misr UAE")
     assert h is not None and h.disposition is Disposition.WATCH
+
+
+def test_ubl_needs_uae() -> None:
+    assert top("United Bank Limited", country="PK") is None
+    assert top("United Bank Ltd", country="GB") is None
+    h = top("UNITED BANK LIMITED", country="AE")
+    assert (
+        h is not None
+        and h.measure_id == "united-bank-limited-uae"
+        and h.disposition is Disposition.WATCH
+    )
+    h = top("United Bank Limited UAE")
+    assert h is not None and h.disposition is Disposition.WATCH
+    # Different UAE banks with overlapping words.
+    for name in ("United Arab Bank PJSC", "Commercial Bank of Dubai", "Bank of Baroda"):
+        hit = top(name, country="AE")
+        assert hit is None or hit.measure_id != "united-bank-limited-uae", name
 
 
 def test_withdrawn_is_info() -> None:

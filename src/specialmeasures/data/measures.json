@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "as_of": "2026-11-16",
+  "as_of": "2026-12-08",
   "sources_checked": [
     "eCFR title 31 part 1010 subpart F, issue date 2026-11-12",
-    "Federal Register API, FinCEN documents matching \"special measure\" published 2022-01-01 to 2026-11-16, plus the pre-2022 final rules for FBME Bank, North Korea, Bank of Dandong and Iran",
-    "FinCEN special measures table (issue dates), https://www.fincen.gov/resources/statutes-and-regulations/special-measures/, retrieved 2026-11-16"
+    "Federal Register API, FinCEN documents matching \"special measure\" published 2022-01-01 to 2026-12-08, plus the pre-2022 final rules for FBME Bank, North Korea, Bank of Dandong and Iran",
+    "FinCEN special measures table (issue dates), https://www.fincen.gov/resources/statutes-and-regulations/special-measures/, retrieved 2026-12-08"
   ],
   "measures": [
     {
@@ -531,14 +531,21 @@
           "issued": "2026-11-06",
           "cite": "91 FR 72420",
           "url": "https://www.federalregister.gov/d/2026-22962",
-          "note": "Issued by FinCEN on 2026-11-06 (Treasury press release sb0685); published in the Federal Register on 2026-11-10. The order states it is effective December 10, 2026."
+          "note": "Issued by FinCEN on 2026-11-06 (Treasury press release sb0685); published in the Federal Register on 2026-11-10. The order as published was effective December 10, 2026; see the extension below."
+        },
+        {
+          "type": "effective_extended",
+          "date": "2026-12-08",
+          "cite": "91 FR 80109",
+          "url": "https://www.federalregister.gov/d/2026-24887",
+          "note": "Amended order signed 2026-12-04 (FinCEN news release of the same day); FinCEN's special measures table and the Federal Register both date it 2026-12-08. DATES: \"The effective date of the order issued November 10, 2026, at 91 FR 72420, is extended to January 9, 2027.\" Effective date moved to 2027-01-09; all other provisions unchanged."
         },
         {
           "type": "effective",
-          "date": "2026-12-10",
-          "cite": "91 FR 72420",
-          "url": "https://www.federalregister.gov/d/2026-22962",
-          "note": "DATES: \"This action is effective December 10, 2026.\""
+          "date": "2027-01-09",
+          "cite": "91 FR 80109",
+          "url": "https://www.federalregister.gov/d/2026-24887",
+          "note": "Effective date as extended by the amended order of 2026-12-04."
         }
       ]
     },
@@ -659,6 +666,39 @@
           "issued": "2026-08-28",
           "cite": "91 FR 56085",
           "url": "https://www.federalregister.gov/d/2026-17871"
+        }
+      ]
+    },
+    {
+      "id": "united-bank-limited-uae",
+      "target": "United Bank Limited UAE",
+      "kind": "institution",
+      "authority": "311",
+      "measure": "correspondent_prohibition",
+      "cfr": null,
+      "match": {
+        "countries": [],
+        "names": [],
+        "proposed_names": [
+          "United Bank Limited UAE"
+        ],
+        "proposed_scoped": [
+          {
+            "name": "United Bank Limited",
+            "country": "AE"
+          }
+        ],
+        "domains": []
+      },
+      "scope": "Proposed. All branches of the Pakistan-headquartered United Bank Limited located in the UAE. Pakistan-based United Bank Limited and its branches and operations in countries other than the UAE are expressly excluded; a match on the bare name needs the branch country. Proposed 31 CFR 1010.669; comments due 2027-01-04 (docket FINCEN-2026-0331, RIN 1506-AB79).",
+      "events": [
+        {
+          "type": "proposed",
+          "date": "2026-12-04",
+          "issued": "2026-12-02",
+          "cite": "91 FR 79594",
+          "url": "https://www.federalregister.gov/d/2026-24633",
+          "note": "Issued 2026-12-02 (FinCEN special measures table; news release \"Operation Economic Outcast Targets UAE Branches of Pakistan-Based Bank\"); published 2026-12-04. Special measure five."
         }
       ]
     },

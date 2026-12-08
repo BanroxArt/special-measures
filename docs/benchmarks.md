@@ -1,6 +1,6 @@
 # Benchmarks
 
-`python bench/run.py` screens 20,000 synthetic names (2 to 5 words from a fixed word list, every thousandth replaced by `MX GLOBAL LTD`) against the full registry with the payment date 2026-12-15.
+`python bench/run.py` screens 20,000 synthetic names (2 to 5 words from a fixed word list, every thousandth replaced by `MX GLOBAL LTD`) against the full registry with the payment date 2027-01-15.
 
 | Machine | Python | Names per second | Hits |
 | --- | --- | --- | --- |

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "specialmeasures"
-version = "0.1.0"
+version = "0.1.1"
 description = "Machine-readable FinCEN special measures (section 311, section 9714, FEND Off Fentanyl 2313a) with Federal Register citations, status on any date, and counterparty screening. Engineering checklist, not legal advice."
 readme = "README.md"
 license = { text = "MIT" }

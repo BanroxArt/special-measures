@@ -30,7 +30,7 @@ def main() -> None:
     reg = load()
     names = [" ".join(rnd.choice(WORDS) for _ in range(rnd.randint(2, 5))) for _ in range(20_000)]
     names[::1000] = ["MX GLOBAL LTD"] * len(names[::1000])
-    on = dt.date(2026, 12, 15)
+    on = dt.date(2027, 1, 15)
     t0 = time.perf_counter()
     hits = sum(1 for n in names for h in screen(reg, Counterparty(n), on) if h.disposition == "hit")
     dt_s = time.perf_counter() - t0

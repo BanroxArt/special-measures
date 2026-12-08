@@ -55,8 +55,8 @@ class Event:
     effective date stated in the document. ``issued`` is the date FinCEN
     issued or signed the action, taken from FinCEN's special-measures table,
     and is only recorded when it differs from the publication date. MEXC
-    Global, for example, was issued 2026-11-06, published 2026-11-10 and is
-    effective 2026-12-10.
+    Global, for example, was issued 2026-11-06 and published 2026-11-10; its
+    effective date of 2026-12-10 was later extended to 2027-01-09.
     """
 
     type: str
