@@ -249,6 +249,42 @@ def test_ubl_branch_area_forms_never_match_when_the_record_says_pakistan() -> No
         assert hit is None or hit.measure_id != "united-bank-limited-uae", name
 
 
+@pytest.mark.parametrize(
+    "name",
+    [
+        "United Bank Limited Lahore Branch",
+        "United Bank Limited Lahore UAE",
+        "United Bank Limited Lahore",
+        "United Bank Ltd Lahore",
+        "Lahore United Bank Limited",
+        "United Bank Limited Karachi",
+        "United Bank Limited Karachi UAE",
+        "United Bank Limited Islamabad Branch",
+        "United Bank Limited Rawalpindi",
+        "United Bank Limited Faisalabad",
+        "United Bank Limited Peshawar Branch",
+        "United Bank Limited Multan",
+        "United Bank Limited Quetta",
+        "United Bank Limited Pakistan",
+    ],
+)
+@pytest.mark.parametrize("country", ["", "AE", "ae", "PK", "pk"])
+def test_pakistani_place_in_the_name_rules_out_the_uae_proposal(name: str, country: str) -> None:
+    # 91 FR 79594 expressly excludes Pakistan-based United Bank Limited and its branches
+    # outside the UAE. In 0.1.2 the scoped bare-name path ignored the excluded list when the
+    # country was AE, so "United Bank Limited Lahore Branch" came back as watch.
+    hits = screen(REG, Counterparty(name, country), AFTER)
+    assert all(h.measure_id != "united-bank-limited-uae" for h in hits), (name, country)
+
+
+def test_uae_branch_forms_still_match_with_country_ae() -> None:
+    for name in ("United Bank Limited", "United Bank Limited UAE", "UBL Dubai Branch"):
+        h = top(name, country="AE")
+        assert h is not None, name
+        assert h.measure_id == "united-bank-limited-uae", name
+        assert h.disposition is Disposition.WATCH, name
+
+
 def test_withdrawn_is_info() -> None:
     h = top("ABLV Bank AS")
     assert h is not None and h.disposition is Disposition.INFO

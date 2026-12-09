@@ -150,6 +150,22 @@ def _disposition(status: Status, method: Method, alias_kind: str) -> Disposition
     return None
 
 
+def _names_excluded_place(query: str, m: Measure, country: str) -> bool:
+    """True when the name contains a place that a branch rule for ``country`` excludes.
+
+    The scoped bare-name path ("United Bank Limited" with country AE) matches any name that
+    contains the bank name, so without this check "United Bank Limited Lahore Branch" with
+    country AE reached the UAE proposal although Lahore is on the excluded list.
+    """
+    toks = tokens(query)
+    for rule in m.match.proposed_branches:
+        if rule.country != country.upper():
+            continue
+        if any(_contains_in_order(toks, tokens(x)) for x in rule.excluded):
+            return True
+    return False
+
+
 def _best(
     m: Measure, cp: Counterparty
 ) -> list[tuple[str, Method, float, str]]:  # (matched, method, score, alias_kind)
@@ -166,7 +182,11 @@ def _best(
                     found.append((alias, r[0], r[1], kind))
         for scoped in m.match.proposed_scoped:
             r = _name_method(cp.name, scoped.name)
-            if r and cp.country.upper() == scoped.country:
+            if (
+                r
+                and cp.country.upper() == scoped.country
+                and not _names_excluded_place(cp.name, m, scoped.country)
+            ):
                 found.append((f"{scoped.name} [{scoped.country}]", r[0], r[1], "proposed"))
             elif r and not cp.country and r[0] is Method.EXACT:
                 # The bare name of a proposal that covers one country's branches. Without a

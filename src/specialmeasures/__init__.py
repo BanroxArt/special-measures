@@ -15,4 +15,4 @@ __all__ = [
     "load",
     "screen",
 ]
-__version__ = "0.1.2"
+__version__ = "0.1.3"

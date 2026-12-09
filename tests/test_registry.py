@@ -116,8 +116,8 @@ def test_mexc_extension_is_recorded_and_the_old_date_is_gone() -> None:
     assert ext[0].issued is None and "2026-12-04" in ext[0].note
     assert "2027-01-09" in ext[0].note
     effective = [e for e in m.events if e.type == "effective"]
-    # The registry uses the DATES text, not the Federal Register API's effective_on
-    # (2026-11-10), and says so.
+    # The registry uses the DATES text. On 2026-12-08 the Federal Register API's
+    # effective_on for this document said 2026-11-10; on 2026-12-09 it says 2027-01-09.
     assert [e.date for e in effective] == [D(2027, 1, 9)]
     assert "2026-11-10" in effective[0].note and "DATES" in effective[0].note
     assert m.effective_date() == D(2027, 1, 9)

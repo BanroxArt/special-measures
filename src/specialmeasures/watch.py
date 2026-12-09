@@ -16,9 +16,10 @@ from .registry import Registry
 
 API = "https://www.federalregister.gov/api/v1/documents.json"
 USER_AGENT = "special-measures/0.1 (+https://github.com/BanroxArt/special-measures)"
-# Only these fields are read. The API's effective_on is deliberately not used: for
-# 2026-24887 (MEXC Global, 91 FR 80109) it says 2026-11-10 while the DATES text says
-# 2027-01-09. Dates in the registry come from the document text, entered by a person.
+# Only these fields are read. The API's effective_on is deliberately not used: on
+# 2026-12-08, for 2026-24887 (MEXC Global, 91 FR 80109), it said 2026-11-10 while the
+# DATES text said 2027-01-09. On 2026-12-09 the two agree. Dates in the registry come
+# from the document text, entered by a person.
 # Titles that are about special measures but are not one (paperwork renewals).
 _IGNORE_PREFIXES = ("agency information collection activities",)
 

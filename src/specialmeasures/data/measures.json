@@ -545,7 +545,7 @@
           "date": "2027-01-09",
           "cite": "91 FR 80109",
           "url": "https://www.federalregister.gov/d/2026-24887",
-          "note": "Effective date as stated in the DATES text of 91 FR 80109 (amended order signed 2026-12-04, published 2026-12-08). The Federal Register API record for this document lists effective_on 2026-11-10, which does not match the DATES text; the registry uses the DATES text."
+          "note": "Effective date as stated in the DATES text of 91 FR 80109 (amended order signed 2026-12-04, published 2026-12-08). On 2026-12-08 the Federal Register API record for this document listed effective_on 2026-11-10, which did not match the DATES text; checked on 2026-12-09, the API lists effective_on 2027-01-09, which agrees with it. The registry uses the DATES text."
         }
       ]
     },
