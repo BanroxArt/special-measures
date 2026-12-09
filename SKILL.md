@@ -16,7 +16,7 @@ You help someone screen counterparties against FinCEN special measures. You repo
 ## 2. Screen
 
 - `screen(load(), Counterparty(name, country, domain), date)` or `specialmeasures screen-csv file.csv` for a batch.
-- Report every hit with its disposition, measure, citation, the alias that matched and how (`exact`, `tokens`, `domain`, `country`, `fuzzy`).
+- Report every hit with its disposition, measure, citation, the alias that matched and how (`exact`, `tokens`, `domain`, `country`, `fuzzy`, `unscoped`).
 - A `review` needs a person to compare the details. A `watch` is a proposal; nothing is in force.
 - If the registry's `as_of` date is old, run `specialmeasures watch` first and tell the user about any document it lists.
 

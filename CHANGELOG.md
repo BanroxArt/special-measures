@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 (2026-12-08)
+
+- United Bank Limited UAE proposal: the bare name `United Bank Limited` with no country is now a `review` match (new method `unscoped`), never a `hit`, because the proposal covers only the UAE branches and a bare name may be the excluded Pakistan parent. With country `AE` it is still `watch`; with `PK` or any other country nothing matches.
+- Branch-area names such as `UBL Bur Dubai` and `United Bank Ltd Deira Dubai` now resolve to the UAE proposal. The rule is a bank name (`United Bank Limited` or `UBL`) followed only by the places the proposal names (the UAE, Dubai, Abu Dhabi, Sharjah, Business Bay, Deira, Bur Dubai, Gold and Diamond Park, Muroor) and words like "branch". It applies when the record has no country or `AE`, and never when the name contains a Pakistani place or the country is anything else. This replaces the four fixed aliases added in 0.1.1; `UBL`, `UBL Pakistan` and `UBL Karachi` still never match.
+- New registry field `proposed_branches`, validated on load.
+
 ## 0.1.1 (2026-12-08)
 
 - MEXC Global: FinCEN's amended order of 2026-12-04 (91 FR 80109, published 2026-12-08) moves the effective date from 2026-12-10 to 2027-01-09. The registry records the extension and the new effective date and drops the old one, so `status_on` and `screen` report `pending`, not `in_force`, from 2026-12-10 through 2027-01-08. Anyone on 0.1.0 would have started getting `hit` for MEXC on 2026-12-10.

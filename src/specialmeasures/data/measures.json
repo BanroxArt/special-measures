@@ -679,16 +679,42 @@
       "match": {
         "countries": [],
         "names": [],
-        "proposed_names": [
-          "United Bank Limited UAE",
-          "United Bank Limited Dubai Branch",
-          "UBL UAE",
-          "UBL Dubai",
-          "UBL Dubai Branch"
-        ],
+        "proposed_names": [],
         "proposed_scoped": [
           {
             "name": "United Bank Limited",
+            "country": "AE"
+          }
+        ],
+        "proposed_branches": [
+          {
+            "banks": [
+              "United Bank Limited",
+              "UBL"
+            ],
+            "places": [
+              "UAE",
+              "United Arab Emirates",
+              "Dubai",
+              "Abu Dhabi",
+              "Sharjah",
+              "Business Bay",
+              "Deira",
+              "Bur Dubai",
+              "Gold and Diamond Park",
+              "Muroor"
+            ],
+            "excluded": [
+              "Pakistan",
+              "Karachi",
+              "Lahore",
+              "Islamabad",
+              "Rawalpindi",
+              "Faisalabad",
+              "Peshawar",
+              "Multan",
+              "Quetta"
+            ],
             "country": "AE"
           }
         ],

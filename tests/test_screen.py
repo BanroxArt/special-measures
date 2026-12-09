@@ -181,6 +181,74 @@ def test_ubl_pakistan_never_matches_the_uae_proposal() -> None:
             assert hit is None or hit.measure_id != "united-bank-limited-uae", (name, country)
 
 
+def test_bare_ubl_name_without_country_is_review_not_a_hit() -> None:
+    # The order covers the UAE branches only; a bare name could be the excluded Pakistan parent.
+    for name in ("United Bank Limited", "UNITED BANK LTD", "United Bank Limited."):
+        h = top(name)
+        assert h is not None, name
+        assert h.measure_id == "united-bank-limited-uae", name
+        assert h.disposition is Disposition.REVIEW and h.disposition is not Disposition.HIT, name
+        assert h.method is Method.UNSCOPED, name
+    # With a country it is decided: AE is the covered branch, anything else is not.
+    h = top("United Bank Limited", country="AE")
+    assert h is not None and h.disposition is Disposition.WATCH and h.method is Method.EXACT
+    for country in ("PK", "pk", "GB", "US"):
+        assert top("United Bank Limited", country=country) is None, country
+    # Only the exact bare name is a review; longer names that say Pakistan are not.
+    for name in ("United Bank Limited Pakistan", "United Bank Limited Karachi", "UBL"):
+        assert top(name) is None, name
+
+
+def test_ubl_branch_area_forms_resolve_to_the_uae_branch() -> None:
+    names = (
+        "UBL Bur Dubai",
+        "United Bank Ltd Deira Dubai",
+        "United Bank Limited Business Bay Dubai",
+        "UBL Muroor Branch",
+        "UBL Gold and Diamond Park Dubai",
+        "UBL Abu Dhabi",
+        "UBL Sharjah Branch",
+        "Branch of UBL in Sharjah",
+        "united bank limited, deira, dubai, uae",
+    )
+    for name in names:
+        for country in ("", "AE"):
+            h = top(name, country=country)
+            assert h is not None, (name, country)
+            assert h.measure_id == "united-bank-limited-uae", (name, country)
+            assert h.disposition is Disposition.WATCH, (name, country)
+
+
+def test_ubl_branch_area_forms_never_match_when_the_record_says_pakistan() -> None:
+    names = (
+        "UBL Bur Dubai",
+        "United Bank Ltd Deira Dubai",
+        "UBL Dubai Branch",
+        "United Bank Limited UAE",
+        "UBL Abu Dhabi",
+        "United Bank Limited",
+        "UBL",
+    )
+    for name in names:
+        for country in ("PK", "pk"):
+            assert top(name, country=country) is None, (name, country)
+    # A Pakistan place in the name rules the match out whatever the country field says.
+    for name in (
+        "UBL Karachi Dubai",
+        "UBL Pakistan Dubai Branch",
+        "United Bank Limited Lahore UAE",
+    ):
+        assert top(name) is None, name
+    # Other banks with Dubai branches are not UBL.
+    for name in (
+        "United Bank of Africa Dubai",
+        "United Arab Bank Deira Dubai",
+        "Bank of Baroda Bur Dubai",
+    ):
+        hit = top(name)
+        assert hit is None or hit.measure_id != "united-bank-limited-uae", name
+
+
 def test_withdrawn_is_info() -> None:
     h = top("ABLV Bank AS")
     assert h is not None and h.disposition is Disposition.INFO

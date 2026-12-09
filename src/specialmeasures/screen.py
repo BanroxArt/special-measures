@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from .normalize import host_matches, key, similarity, tokens
-from .registry import Measure, Registry, Status
+from .registry import BranchRule, Measure, Registry, Status
 
 FUZZY_THRESHOLD = 0.62
 # Below this many characters a fuzzy score is noise ("MX" vs "MEXC").
@@ -26,6 +26,7 @@ class Method(StrEnum):
     DOMAIN = "domain"  # host is a listed domain or a subdomain of one
     COUNTRY = "country"  # institution country is a listed jurisdiction
     FUZZY = "fuzzy"  # trigram similarity above the threshold
+    UNSCOPED = "unscoped"  # exact name of a country-scoped proposal, but no country was given
 
 
 class Disposition(StrEnum):
@@ -35,6 +36,9 @@ class Disposition(StrEnum):
     WATCH = "watch"  # proposed only, or a name only a proposal would add
     INFO = "info"  # withdrawn
 
+
+# Words that may sit between a bank's name and its branch's place: "UBL Dubai Branch".
+_BRANCH_FILLER = frozenset({"branch", "br", "office", "main", "of", "in", "at"})
 
 _STRONG = frozenset({Method.EXACT, Method.TOKENS, Method.DOMAIN, Method.COUNTRY})
 
@@ -101,9 +105,42 @@ def _name_method(query: str, alias: str) -> tuple[Method, float] | None:
     return None
 
 
+def _branch_match(query: str, rule: BranchRule, country: str) -> bool:
+    """Bank name plus only place names and filler, in a record not from another country."""
+    if country and country.upper() != rule.country:
+        return False
+    toks = tokens(query)
+    if any(_contains_in_order(toks, tokens(x)) for x in rule.excluded):
+        return False
+    places = sorted((tokens(p) for p in rule.places), key=len, reverse=True)
+    for bank in rule.banks:
+        b = tokens(bank)
+        for i in range(len(toks) - len(b) + 1):
+            if toks[i : i + len(b)] != b:
+                continue
+            rest = toks[:i] + toks[i + len(b) :]
+            seen_place = False
+            j = 0
+            while j < len(rest):
+                hit = next((p for p in places if rest[j : j + len(p)] == p), None)
+                if hit is not None:
+                    seen_place = True
+                    j += len(hit)
+                elif rest[j] in _BRANCH_FILLER:
+                    j += 1
+                else:
+                    break
+            else:
+                if seen_place:
+                    return True
+    return False
+
+
 def _disposition(status: Status, method: Method, alias_kind: str) -> Disposition | None:
     if alias_kind == "withdrawn" or status is Status.WITHDRAWN:
         return Disposition.INFO
+    if alias_kind == "proposed_unscoped":
+        return Disposition.REVIEW
     if alias_kind == "proposed" or status is Status.PROPOSED:
         return Disposition.WATCH
     if status is Status.PENDING:
@@ -131,6 +168,17 @@ def _best(
             r = _name_method(cp.name, scoped.name)
             if r and cp.country.upper() == scoped.country:
                 found.append((f"{scoped.name} [{scoped.country}]", r[0], r[1], "proposed"))
+            elif r and not cp.country and r[0] is Method.EXACT:
+                # The bare name of a proposal that covers one country's branches. Without a
+                # country it may be the covered branch or the excluded parent: a person decides.
+                found.append(
+                    (f"{scoped.name} [country unknown]", Method.UNSCOPED, 1.0, "proposed_unscoped")
+                )
+        for rule in m.match.proposed_branches:
+            if _branch_match(cp.name, rule, cp.country):
+                found.append(
+                    (f"{rule.banks[0]} [{rule.country} branch]", Method.TOKENS, 1.0, "proposed")
+                )
     if cp.domain:
         for d in m.match.domains:
             if host_matches(cp.domain, d):
@@ -140,7 +188,14 @@ def _best(
     return found
 
 
-_RANK = {Method.EXACT: 0, Method.DOMAIN: 1, Method.COUNTRY: 2, Method.TOKENS: 3, Method.FUZZY: 4}
+_RANK = {
+    Method.EXACT: 0,
+    Method.DOMAIN: 1,
+    Method.COUNTRY: 2,
+    Method.TOKENS: 3,
+    Method.FUZZY: 4,
+    Method.UNSCOPED: 5,
+}
 
 
 def screen(registry: Registry, cp: Counterparty, on: dt.date) -> list[Hit]:

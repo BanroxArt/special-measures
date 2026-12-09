@@ -68,7 +68,7 @@ Dispositions:
 | Disposition | Meaning |
 | --- | --- |
 | `hit` | Measure in force on the date, and an exact name, in-order token, domain or jurisdiction match. Stop and escalate. |
-| `review` | Measure in force, but the match is fuzzy, or the counterparty is in a country the measure excludes. A person compares the details. |
+| `review` | Measure in force, but the match is fuzzy, or the counterparty is in a country the measure excludes. Also the exact bare name of a proposal that covers one country's branches when no country is given (`method` `unscoped`): it may be the covered branch or the excluded parent. A person compares the details. |
 | `pending` | Final, but the effective date is after the payment date. Useful for planning, and for payments that settle across the date. |
 | `watch` | Proposed only, or a name that only a pending proposal would add. Nothing is in force. |
 | `info` | The action was withdrawn. |
@@ -94,7 +94,7 @@ Names are folded (accents stripped, `ł`, `ø` and dotless `ı` mapped, case-fol
 2. Every alias token appears in the name, in order (`ORDERING INST: INTERCAM BANCO S.A. MEXICO CITY`).
 3. Host equals or is a subdomain of a listed domain (`api.mexc.com`, not `mexc.com.example`).
 4. Institution country is a listed jurisdiction (Iran, North Korea, Burma).
-5. Padded character-trigram Jaccard similarity of at least 0.62, for names of six characters or more. A name that is an alias minus a word is never a fuzzy match, because the missing word is usually what scopes the measure: `Banque Misr` is not `Banque Misr UAE`, and `United Bank Limited` in Karachi is not `United Bank Limited UAE`. The bare names only reach the proposal when the institution country is `AE`. Aliases that name the UAE branch itself (`UBL Dubai Branch`, `UBL Dubai`, `UBL UAE`) reach it with or without a country; `UBL`, `UBL Pakistan` and `United Bank Limited` in Karachi never do.
+5. Padded character-trigram Jaccard similarity of at least 0.62, for names of six characters or more. A name that is an alias minus a word is never a fuzzy match, because the missing word is usually what scopes the measure: `Banque Misr` is not `Banque Misr UAE`, and `United Bank Limited` in Karachi is not `United Bank Limited UAE`. The bare name `United Bank Limited` is a `watch` match when the institution country is `AE`, a `review` match (method `unscoped`, never a `hit`) when no country is given, and no match for any other country. Names that put the bank in the UAE (`UBL Dubai Branch`, `UBL Bur Dubai`, `United Bank Ltd Deira Dubai`, `UBL UAE`) are a bank name followed only by UAE place names and words like "branch"; they match when the country is empty or `AE`. Nothing matches when the country is anything else (so not when the record says `PK`), or when the name contains a Pakistani place such as Pakistan, Karachi or Lahore. `UBL` alone, `UBL Pakistan` and `United Bank Limited Karachi` never match.
 
 The tests include ordinary names that must not hit, such as `Mexico City Credit Union`, `Vector Capital LLC`, `Commercial Bank of Dubai` and `Midas Touch Auto Repair`.
 

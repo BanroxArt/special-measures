@@ -80,11 +80,27 @@ class ScopedName:
 
 
 @dataclass(frozen=True, slots=True)
+class BranchRule:
+    """A proposed measure that covers one bank's branches in one country.
+
+    A name matches when it is the bank (any of ``banks``) followed only by
+    place names from ``places`` and filler such as "branch", the record's
+    country is empty or ``country``, and no ``excluded`` place appears.
+    """
+
+    banks: tuple[str, ...]
+    places: tuple[str, ...]
+    excluded: tuple[str, ...]
+    country: str
+
+
+@dataclass(frozen=True, slots=True)
 class MatchSpec:
     names: tuple[str, ...] = ()
     proposed_names: tuple[str, ...] = ()
     withdrawn_names: tuple[str, ...] = ()
     proposed_scoped: tuple[ScopedName, ...] = ()
+    proposed_branches: tuple[BranchRule, ...] = ()
     countries: tuple[str, ...] = ()
     excluded_countries: tuple[str, ...] = ()
     domains: tuple[str, ...] = ()
@@ -219,6 +235,22 @@ def _measure(raw: dict[str, Any]) -> Measure:
         if not isinstance(s, dict) or not {"name", "country"} <= s.keys():
             raise RegistryError(f"{where}: proposed_scoped entries need name and country")
         scoped.append(ScopedName(str(s["name"]), str(s["country"]).upper()))
+    branches = []
+    for b in m.get("proposed_branches", []):
+        if not isinstance(b, dict) or not {"banks", "places", "excluded", "country"} <= b.keys():
+            raise RegistryError(
+                f"{where}: proposed_branches entries need banks, places, excluded and country"
+            )
+        if not b["banks"] or not b["places"]:
+            raise RegistryError(f"{where}: proposed_branches need at least one bank and one place")
+        branches.append(
+            BranchRule(
+                tuple(str(x) for x in b["banks"]),
+                tuple(str(x) for x in b["places"]),
+                tuple(str(x) for x in b["excluded"]),
+                str(b["country"]).upper(),
+            )
+        )
     countries = _strs(m, "countries", where)
     excluded = _strs(m, "excluded_countries", where)
     if any(len(c) != 2 or not c.isupper() for c in countries + excluded):
@@ -228,6 +260,7 @@ def _measure(raw: dict[str, Any]) -> Measure:
         proposed_names=_strs(m, "proposed_names", where),
         withdrawn_names=_strs(m, "withdrawn_names", where),
         proposed_scoped=tuple(scoped),
+        proposed_branches=tuple(branches),
         countries=countries,
         excluded_countries=excluded,
         domains=tuple(d.lower() for d in _strs(m, "domains", where)),

@@ -203,3 +203,14 @@ def test_docs_sources_table_matches_registry() -> None:
         for e in m.events
     }
     assert rows == want
+
+
+def test_ubl_branch_rule_is_loaded_and_validated() -> None:
+    (rule,) = REG.get("united-bank-limited-uae").match.proposed_branches
+    assert rule.country == "AE" and "Pakistan" in rule.excluded and "Deira" in rule.places
+    doc = raw()
+    for m in doc["measures"]:
+        if m["id"] == "united-bank-limited-uae":
+            del m["match"]["proposed_branches"][0]["excluded"]
+    with pytest.raises(RegistryError, match="proposed_branches"):
+        parse(doc)
