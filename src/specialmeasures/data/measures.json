@@ -538,14 +538,14 @@
           "date": "2026-12-08",
           "cite": "91 FR 80109",
           "url": "https://www.federalregister.gov/d/2026-24887",
-          "note": "Amended order signed 2026-12-04 (FinCEN news release of the same day); FinCEN's special measures table and the Federal Register both date it 2026-12-08. DATES: \"The effective date of the order issued November 10, 2026, at 91 FR 72420, is extended to January 9, 2027.\" Effective date moved to 2027-01-09; all other provisions unchanged."
+          "note": "Amended order signed 2026-12-04, the date of FinCEN's news release; 2026-12-08 is its Federal Register publication date (the date on FinCEN's special measures table and Federal Register notices page). DATES: \"The effective date of the order issued November 10, 2026, at 91 FR 72420, is extended to January 9, 2027.\" Effective date moved to 2027-01-09; all other provisions unchanged."
         },
         {
           "type": "effective",
           "date": "2027-01-09",
           "cite": "91 FR 80109",
           "url": "https://www.federalregister.gov/d/2026-24887",
-          "note": "Effective date as extended by the amended order of 2026-12-04."
+          "note": "Effective date as stated in the DATES text of 91 FR 80109 (amended order signed 2026-12-04, published 2026-12-08). The Federal Register API record for this document lists effective_on 2026-11-10, which does not match the DATES text; the registry uses the DATES text."
         }
       ]
     },
@@ -680,7 +680,11 @@
         "countries": [],
         "names": [],
         "proposed_names": [
-          "United Bank Limited UAE"
+          "United Bank Limited UAE",
+          "United Bank Limited Dubai Branch",
+          "UBL UAE",
+          "UBL Dubai",
+          "UBL Dubai Branch"
         ],
         "proposed_scoped": [
           {

@@ -155,6 +155,32 @@ def test_ubl_needs_uae() -> None:
         assert hit is None or hit.measure_id != "united-bank-limited-uae", name
 
 
+def test_ubl_dubai_branch_aliases_reach_the_uae_proposal() -> None:
+    for name in ("UBL Dubai Branch", "UBL Dubai", "UBL UAE", "United Bank Limited Dubai Branch"):
+        for country in ("", "AE"):
+            h = top(name, country=country)
+            assert h is not None, (name, country)
+            assert h.measure_id == "united-bank-limited-uae", (name, country)
+            assert h.disposition is Disposition.WATCH, (name, country)
+    h = top("ubl dubai branch")
+    assert h is not None and h.measure_id == "united-bank-limited-uae"
+
+
+def test_ubl_pakistan_never_matches_the_uae_proposal() -> None:
+    for name in (
+        "UBL",
+        "UBL Pakistan",
+        "UBL Karachi",
+        "UBL Lahore Branch",
+        "United Bank Limited Pakistan",
+        "United Bank Limited Karachi",
+        "UBL Head Office",
+    ):
+        for country in ("", "PK", "GB"):
+            hit = top(name, country=country)
+            assert hit is None or hit.measure_id != "united-bank-limited-uae", (name, country)
+
+
 def test_withdrawn_is_info() -> None:
     h = top("ABLV Bank AS")
     assert h is not None and h.disposition is Disposition.INFO

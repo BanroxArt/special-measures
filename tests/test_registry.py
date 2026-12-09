@@ -111,9 +111,16 @@ def test_mexc_extension_is_recorded_and_the_old_date_is_gone() -> None:
     m = REG.get("mexc-global")
     ext = [e for e in m.events if e.type == "effective_extended"]
     assert [(e.date, e.cite) for e in ext] == [(D(2026, 12, 8), "91 FR 80109")]
+    # Signed and announced 2026-12-04; 2026-12-08 is the Federal Register date, and
+    # FinCEN's table dates it the same, so no separate issue date is recorded.
+    assert ext[0].issued is None and "2026-12-04" in ext[0].note
     assert "2027-01-09" in ext[0].note
-    effective = [e.date for e in m.events if e.type == "effective"]
-    assert effective == [D(2027, 1, 9)]
+    effective = [e for e in m.events if e.type == "effective"]
+    # The registry uses the DATES text, not the Federal Register API's effective_on
+    # (2026-11-10), and says so.
+    assert [e.date for e in effective] == [D(2027, 1, 9)]
+    assert "2026-11-10" in effective[0].note and "DATES" in effective[0].note
+    assert m.effective_date() == D(2027, 1, 9)
     assert "2026-24887" in REG.known_documents()
 
 
